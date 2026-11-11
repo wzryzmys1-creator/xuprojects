@@ -1,0 +1,25 @@
+{
+  "_comment": "表单提交数据 JSON Schema",
+  "_version": "1.0",
+  "_description": "key 为 question id，value 为用户填写内容。本文件仅为示例说明，提交时不会包含 _comment/_version/_description 字段",
+
+  "name": "张三",
+  "email": "zhangsan@example.com",
+  "phone": "13800138000",
+  "age_group": "25_34",
+  "gender": "male",
+  "occupation": ["developer", "designer"],
+  "company_name": "XX科技有限公司",
+  "industry": "internet",
+  "experience_level": "intermediate",
+  "usage_purpose": ["work", "study"],
+  "frequency": "daily",
+  "referral_source": "friend_referral",
+  "feedback": "非常好用，建议增加暗色模式和批量导出功能。",
+  "tech_stack": "fullstack",
+  "team_size": "6_20",
+  "project_type": "web_app",
+  "pain_points": ["efficiency", "deployment"],
+  "feature_priority": ["better_docs", "ai_features"],
+  "agree_terms": ["agree_terms"]
+}

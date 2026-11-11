@@ -1,0 +1,425 @@
+{
+  "_comment": "AI 需求收集工具状态机配置",
+  "_version": "2.0",
+  "_last_updated": "2025-01-20",
+  "_changelog": [
+    "v2.0: 新增 AI 对话 5 个子阶段、取消操作、超时处理、系统异常状态",
+    "v1.0: 初始版本"
+  ],
+
+  "states": {
+    "FORM": {
+      "name": "填写表单",
+      "description": "用户填写基础问卷（13 基础 + 5 高级 + 1 法律问题）",
+      "entry_actions": ["初始化表单数据", "加载问卷配置"],
+      "exit_actions": ["验证必填项", "保存提交记录"],
+      "user_actions": [
+        {"id": "fill_field", "label": "填写字段", "description": "填写单个问卷字段"},
+        {"id": "save_draft", "label": "保存草稿", "description": "手动保存填写进度"},
+        {"id": "submit", "label": "提交表单", "description": "提交问卷进入下一阶段", "requires": ["所有必填项已填", "已同意用户协议"]}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_process", "aiq_form_data"],
+        "auto_save": true,
+        "auto_save_interval_seconds": 30
+      }
+    },
+
+    "CONVERSATION_STAGE_1": {
+      "name": "破冰与确认",
+      "description": "AI 感谢用户填写表单，确认关键信息，建立信任感",
+      "based_on": "ai_conversation_stages.json -> stage_1_welcome",
+      "duration_estimate": "1-2 轮对话",
+      "ai_role": "友善的接待者",
+      "entry_actions": ["加载用户画像", "生成个性化开场白"],
+      "exit_actions": ["确认用户信息", "记录进入下一阶段"],
+      "user_actions": [
+        {"id": "reply", "label": "回复对话", "description": "与 AI 进行对话"},
+        {"id": "skip_stage", "label": "跳过本阶段", "description": "快速摘要后进入下一阶段", "note": "见 edge_cases 第 269 条"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_conversation"],
+        "auto_save": true
+      },
+      "timeout": {
+        "warning_hours": 72,
+        "auto_action": "发送提醒通知"
+      }
+    },
+
+    "CONVERSATION_STAGE_2": {
+      "name": "需求深挖",
+      "description": "围绕核心痛点深入追问具体场景，同时给出初步建议",
+      "based_on": "ai_conversation_stages.json -> stage_2_deep_dive",
+      "duration_estimate": "3-5 轮对话",
+      "ai_role": "专业的顾问",
+      "entry_actions": ["分析用户痛点", "准备追问话术"],
+      "exit_actions": ["记录需求摘要", "确认进入下一阶段"],
+      "user_actions": [
+        {"id": "reply", "label": "回复对话"},
+        {"id": "share_scenario", "label": "分享实际场景"},
+        {"id": "give_feedback", "label": "给 AI 初步建议反馈"},
+        {"id": "skip_stage", "label": "跳过本阶段"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_conversation"]
+      }
+    },
+
+    "CONVERSATION_STAGE_3": {
+      "name": "方案建议",
+      "description": "确认边界 → 推荐方案 → 对比引导，帮助用户做出选择",
+      "based_on": "ai_conversation_stages.json -> stage_3_solution",
+      "duration_estimate": "4-6 轮对话",
+      "ai_role": "解决方案专家",
+      "sub_steps": ["边界确认", "方案推荐", "方案反馈"],
+      "entry_actions": ["加载排除边界列表", "过滤不符合边界的方案"],
+      "exit_actions": ["记录确认的方案", "记录排除边界"],
+      "user_actions": [
+        {"id": "define_boundary", "label": "定义排除边界", "description": "明确什么不做/不需要"},
+        {"id": "choose_plan", "label": "选择方案", "description": "从推荐方案中选择"},
+        {"id": "express_concern", "label": "表达顾虑", "description": "对方案有疑问或顾虑"},
+        {"id": "skip_stage", "label": "跳过本阶段"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_conversation"]
+      }
+    },
+
+    "CONVERSATION_STAGE_4": {
+      "name": "行动规划",
+      "description": "制定具体行动计划，明确下一步做什么",
+      "based_on": "ai_conversation_stages.json -> stage_4_action",
+      "duration_estimate": "2-3 轮对话",
+      "ai_role": "落地的教练",
+      "entry_actions": ["根据选定方案生成行动计划"],
+      "exit_actions": ["记录行动计划", "提供资源支持列表"],
+      "user_actions": [
+        {"id": "review_plan", "label": "审阅行动计划"},
+        {"id": "adjust_step", "label": "调整步骤", "description": "调整某个行动步骤"},
+        {"id": "request_resource", "label": "请求资源支持"},
+        {"id": "skip_stage", "label": "跳过本阶段"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_conversation"]
+      }
+    },
+
+    "CONVERSATION_STAGE_5": {
+      "name": "总结收尾",
+      "description": "总结对话要点，确认用户满意度，收集反馈",
+      "based_on": "ai_conversation_stages.json -> stage_5_summary",
+      "duration_estimate": "1-2 轮对话",
+      "ai_role": "贴心的朋友",
+      "entry_actions": ["生成对话摘要", "准备满意度调查"],
+      "exit_actions": ["保存对话历史", "生成需求摘要"],
+      "user_actions": [
+        {"id": "review_summary", "label": "回顾总结"},
+        {"id": "give_feedback", "label": "满意度反馈", "description": "回答有帮助吗"},
+        {"id": "add_feedback", "label": "补充反馈", "description": "说出未聊到但希望了解的话题"},
+        {"id": "confirm_done", "label": "确认完成", "description": "结束对话，进入 PRD 生成", "triggers": ["PRD_GENERATING"]}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_conversation", "aiq_context_summary"]
+      }
+    },
+
+    "PRD_GENERATING": {
+      "name": "生成 PRD",
+      "description": "AI 根据对话内容生成产品需求文档",
+      "based_on": "docs/prompt-templates.md 四阶段模板",
+      "entry_actions": ["调用 AI 生成 PRD", "开始流式输出"],
+      "exit_actions": ["保存 PRD 内容", "记录生成状态"],
+      "user_actions": [
+        {"id": "view_progress", "label": "查看生成进度", "description": "只读，显示流式输出进度"},
+        {"id": "cancel", "label": "取消生成", "description": "终止生成任务", "triggers": ["CANCELLING"]}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_prd"],
+        "stream_buffer": true,
+        "on_refresh": "rollback"
+      },
+      "rollback_on_refresh": {
+        "target_state": "CONVERSATION_STAGE_5",
+        "reason": "生成中刷新可能导致内容不完整，回退到对话阶段重新生成"
+      },
+      "retry_limit": {
+        "max_attempts": 3,
+        "counter_key": "prd"
+      }
+    },
+
+    "PRD_REVIEW": {
+      "name": "审核 PRD",
+      "description": "用户审核 AI 生成的 PRD，填写审核意见",
+      "entry_actions": ["加载 PRD 内容"],
+      "exit_actions": ["保存审核记录", "更新审核状态"],
+      "user_actions": [
+        {"id": "view_prd", "label": "查看 PRD 内容"},
+        {"id": "add_comment", "label": "添加审核意见", "description": "对具体章节填写意见"},
+        {"id": "mark_section_approved", "label": "标记章节通过"},
+        {"id": "approve", "label": "审核通过", "triggers": ["API_GENERATING"]},
+        {"id": "request_revision", "label": "需修改", "description": "打回修改", "triggers": ["CONVERSATION_STAGE_5"]},
+        {"id": "regenerate", "label": "重新生成", "triggers": ["PRD_GENERATING"], "note": "重试计数 -1"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_prd"]
+      },
+      "timeout": {
+        "warning_days": 7,
+        "auto_action": "发送审核提醒通知"
+      }
+    },
+
+    "API_GENERATING": {
+      "name": "生成接口文档",
+      "description": "AI 根据 PRD 生成 OpenAPI 接口文档",
+      "entry_actions": ["解析 PRD 内容", "调用 AI 生成 API 文档"],
+      "exit_actions": ["保存 API 文档", "记录引用 PRD 版本"],
+      "user_actions": [
+        {"id": "view_progress", "label": "查看生成进度"},
+        {"id": "cancel", "label": "取消生成", "triggers": ["CANCELLING"]}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_api"],
+        "stream_buffer": true,
+        "on_refresh": "rollback"
+      },
+      "rollback_on_refresh": {
+        "target_state": "PRD_REVIEW",
+        "reason": "生成中刷新回退到 PRD 审核阶段"
+      },
+      "retry_limit": {
+        "max_attempts": 3,
+        "counter_key": "api"
+      }
+    },
+
+    "API_REVIEW": {
+      "name": "审核接口文档",
+      "description": "用户审核 API 接口文档",
+      "entry_actions": ["加载 API 文档内容"],
+      "exit_actions": ["保存审核记录"],
+      "user_actions": [
+        {"id": "view_api", "label": "查看 API 文档"},
+        {"id": "add_comment", "label": "添加审核意见"},
+        {"id": "approve", "label": "审核通过", "triggers": ["PROMPT_GENERATING"]},
+        {"id": "request_revision", "label": "需修改", "triggers": ["PRD_REVIEW"]},
+        {"id": "regenerate", "label": "重新生成", "triggers": ["API_GENERATING"], "note": "重试计数 -1"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_api"]
+      },
+      "timeout": {
+        "warning_days": 7,
+        "auto_action": "发送审核提醒通知"
+      }
+    },
+
+    "PROMPT_GENERATING": {
+      "name": "生成提示词套件",
+      "description": "AI 根据 API 文档生成提示词套件",
+      "based_on": "docs/prompt-templates.md",
+      "entry_actions": ["解析 API 文档", "调用 AI 生成提示词套件"],
+      "exit_actions": ["保存提示词套件"],
+      "user_actions": [
+        {"id": "view_progress", "label": "查看生成进度"},
+        {"id": "cancel", "label": "取消生成", "triggers": ["CANCELLING"]}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_prompt"],
+        "stream_buffer": true,
+        "on_refresh": "rollback"
+      },
+      "rollback_on_refresh": {
+        "target_state": "API_REVIEW",
+        "reason": "生成中刷新回退到 API 审核阶段"
+      },
+      "retry_limit": {
+        "max_attempts": 3,
+        "counter_key": "prompt"
+      }
+    },
+
+    "PROMPT_REVIEW": {
+      "name": "审核提示词套件",
+      "description": "用户审核提示词套件",
+      "entry_actions": ["加载提示词套件内容"],
+      "exit_actions": ["保存审核记录"],
+      "user_actions": [
+        {"id": "view_prompt", "label": "查看提示词套件"},
+        {"id": "add_comment", "label": "添加审核意见"},
+        {"id": "approve", "label": "审核通过", "triggers": ["COMPLETED"]},
+        {"id": "request_revision", "label": "需修改", "triggers": ["API_REVIEW"]},
+        {"id": "regenerate", "label": "重新生成", "triggers": ["PROMPT_GENERATING"], "note": "重试计数 -1"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_prompt"]
+      },
+      "timeout": {
+        "warning_days": 7,
+        "auto_action": "发送审核提醒通知"
+      }
+    },
+
+    "COMPLETED": {
+      "name": "完成",
+      "description": "全部流程已完成，用户可以查看和导出产物",
+      "entry_actions": ["保存最终版本", "记录完成时间"],
+      "exit_actions": [],
+      "user_actions": [
+        {"id": "view_prd", "label": "查看 PRD"},
+        {"id": "view_api", "label": "查看 API 文档"},
+        {"id": "view_prompt", "label": "查看提示词套件"},
+        {"id": "export_all", "label": "导出全部", "description": "打包下载所有产物"},
+        {"id": "copy_prompt", "label": "复制提示词", "description": "一键复制提示词到剪贴板"},
+        {"id": "start_new", "label": "发起新流程", "triggers": ["FORM"]}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_process", "aiq_prd", "aiq_api", "aiq_prompt"]
+      }
+    },
+
+    "ARCHIVED": {
+      "name": "已归档",
+      "description": "流程已归档，用户放弃或超时自动归档",
+      "entry_actions": ["保存归档原因", "记录归档时间"],
+      "exit_actions": [],
+      "user_actions": [
+        {"id": "view_summary", "label": "查看流程摘要"},
+        {"id": "restart", "label": "重新开始", "triggers": ["FORM"], "note": "创建新流程，保留原流程记录"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_process"],
+        "retention_days": 365
+      }
+    },
+
+    "CANCELLING": {
+      "name": "取消中",
+      "description": "用户取消生成任务，系统正在终止",
+      "entry_actions": ["发送取消请求到后端"],
+      "exit_actions": ["清理生成任务"],
+      "user_actions": [
+        {"id": "wait", "label": "等待取消完成", "description": "只读状态"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_process"]
+      },
+      "auto_transitions": [
+        {"to": "CONVERSATION_STAGE_5", "condition": "取消的是 PRD_GENERATING"},
+        {"to": "PRD_REVIEW", "condition": "取消的是 API_GENERATING"},
+        {"to": "API_REVIEW", "condition": "取消的是 PROMPT_GENERATING"}
+      ]
+    },
+
+    "SYSTEM_ERROR": {
+      "name": "系统异常",
+      "description": "AI 服务错误、系统故障等异常状态",
+      "entry_actions": ["记录错误信息", "保存错误上下文"],
+      "exit_actions": [],
+      "user_actions": [
+        {"id": "view_error", "label": "查看错误详情"},
+        {"id": "retry", "label": "重试", "description": "重新尝试上一步操作"},
+        {"id": "contact_support", "label": "联系客服", "description": "获取人工帮助"},
+        {"id": "restore_previous", "label": "恢复到之前状态", "description": "手动选择恢复到哪个状态"}
+      ],
+      "persistence": {
+        "localStorage": ["aiq_process", "aiq_error_context"]
+      },
+      "rollback_options": [
+        {"state": "CONVERSATION_STAGE_5", "label": "回到对话阶段"},
+        {"state": "PRD_REVIEW", "label": "回到 PRD 审核"},
+        {"state": "API_REVIEW", "label": "回到 API 审核"}
+      ]
+    },
+
+    "TIMEOUT_PENDING": {
+      "name": "超时待处理",
+      "description": "用户长时间未操作，系统等待用户响应或自动触发",
+      "entry_actions": ["记录超时时间", "触发提醒"],
+      "exit_actions": [],
+      "user_actions": [
+        {"id": "continue", "label": "继续操作", "description": "用户返回继续", "triggers": ["恢复原状态"]},
+        {"id": "auto_generate", "label": "自动触发生成", "description": "超时后自动进入下一阶段", "note": "由定时任务触发"}
+      ],
+      "timeout_rules": [
+        {"from": "CONVERSATION_STAGE_*", "timeout_hours": 168, "auto_action": "自动触发 PRD 生成", "note": "7 天"},
+        {"from": "PRD_REVIEW", "timeout_days": 30, "auto_action": "发送提醒", "note": "仅提醒，不自动归档"},
+        {"from": "API_REVIEW", "timeout_days": 30, "auto_action": "发送提醒"},
+        {"from": "PROMPT_REVIEW", "timeout_days": 30, "auto_action": "发送提醒"}
+      ]
+    }
+  },
+
+  "transitions": [
+    {"from": "FORM", "action": "submit", "to": "CONVERSATION_STAGE_1"},
+    {"from": "CONVERSATION_STAGE_1", "action": "complete", "to": "CONVERSATION_STAGE_2"},
+    {"from": "CONVERSATION_STAGE_1", "action": "skip", "to": "CONVERSATION_STAGE_3"},
+    {"from": "CONVERSATION_STAGE_2", "action": "complete", "to": "CONVERSATION_STAGE_3"},
+    {"from": "CONVERSATION_STAGE_2", "action": "skip", "to": "CONVERSATION_STAGE_4"},
+    {"from": "CONVERSATION_STAGE_3", "action": "complete", "to": "CONVERSATION_STAGE_4"},
+    {"from": "CONVERSATION_STAGE_3", "action": "skip", "to": "CONVERSATION_STAGE_5"},
+    {"from": "CONVERSATION_STAGE_4", "action": "complete", "to": "CONVERSATION_STAGE_5"},
+    {"from": "CONVERSATION_STAGE_4", "action": "skip", "to": "COMPLETED", "note": "跳过所有阶段直接完成"},
+    {"from": "CONVERSATION_STAGE_5", "action": "confirm_done", "to": "PRD_GENERATING"},
+    {"from": "PRD_GENERATING", "action": "complete", "to": "PRD_REVIEW"},
+    {"from": "PRD_GENERATING", "action": "cancel", "to": "CANCELLING"},
+    {"from": "PRD_GENERATING", "action": "fail", "to": "SYSTEM_ERROR"},
+    {"from": "PRD_REVIEW", "action": "approve", "to": "API_GENERATING"},
+    {"from": "PRD_REVIEW", "action": "request_revision", "to": "CONVERSATION_STAGE_5"},
+    {"from": "PRD_REVIEW", "action": "regenerate", "to": "PRD_GENERATING"},
+    {"from": "API_GENERATING", "action": "complete", "to": "API_REVIEW"},
+    {"from": "API_GENERATING", "action": "cancel", "to": "CANCELLING"},
+    {"from": "API_GENERATING", "action": "fail", "to": "SYSTEM_ERROR"},
+    {"from": "API_REVIEW", "action": "approve", "to": "PROMPT_GENERATING"},
+    {"from": "API_REVIEW", "action": "request_revision", "to": "PRD_REVIEW"},
+    {"from": "API_REVIEW", "action": "regenerate", "to": "API_GENERATING"},
+    {"from": "PROMPT_GENERATING", "action": "complete", "to": "PROMPT_REVIEW"},
+    {"from": "PROMPT_GENERATING", "action": "cancel", "to": "CANCELLING"},
+    {"from": "PROMPT_GENERATING", "action": "fail", "to": "SYSTEM_ERROR"},
+    {"from": "PROMPT_REVIEW", "action": "approve", "to": "COMPLETED"},
+    {"from": "PROMPT_REVIEW", "action": "request_revision", "to": "API_REVIEW"},
+    {"from": "PROMPT_REVIEW", "action": "regenerate", "to": "PROMPT_GENERATING"},
+    {"from": "COMPLETED", "action": "start_new", "to": "FORM"},
+    {"from": "ARCHIVED", "action": "restart", "to": "FORM"},
+    {"from": "TIMEOUT_PENDING", "action": "user_return", "to": "恢复原状态"},
+    {"from": "TIMEOUT_PENDING", "action": "auto_trigger", "to": "自动进入下一阶段"},
+    {"from": "SYSTEM_ERROR", "action": "retry", "to": "恢复原状态"},
+    {"from": "SYSTEM_ERROR", "action": "restore_previous", "to": "用户选择"},
+    {"from": "CANCELLING", "action": "cancelled", "to": "目标状态（见 CANCELLING.auto_transitions）"}
+  ],
+
+  "rollback_mapping": {
+    "PRD_GENERATING": {"target": "CONVERSATION_STAGE_5", "reason": "生成中刷新"},
+    "API_GENERATING": {"target": "PRD_REVIEW", "reason": "生成中刷新"},
+    "PROMPT_GENERATING": {"target": "API_REVIEW", "reason": "生成中刷新"}
+  },
+
+  "timeout_config": {
+    "conversation": {
+      "warning_hours": 72,
+      "auto_generate_hours": 168,
+      "unit": "hours"
+    },
+    "review": {
+      "warning_days": 7,
+      "reminder_days": 30,
+      "unit": "days"
+    },
+    "archive": {
+      "inactive_days": 90,
+      "unit": "days"
+    }
+  },
+
+  "retry_config": {
+    "max_attempts": 3,
+    "scope": {
+      "prd": "PRD_GENERATING",
+      "api": "API_GENERATING",
+      "prompt": "PROMPT_GENERATING"
+    },
+    "exceeded_action": "提示用户联系客服或手动返回修改"
+  }
+}

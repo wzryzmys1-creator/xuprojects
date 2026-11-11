@@ -1,0 +1,262 @@
+{
+  "base_questions": [
+    {
+      "id": "name",
+      "label": "姓名",
+      "question": "您的姓名是什么？",
+      "description": "请填写您的真实姓名，用于身份确认和后续沟通。",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "email",
+      "label": "电子邮箱",
+      "question": "您的电子邮箱地址是什么？",
+      "description": "用于接收通知和回复，请填写常用邮箱地址。",
+      "type": "text",
+      "required": true
+    },
+    {
+      "id": "phone",
+      "label": "手机号码",
+      "question": "您的手机号码是什么？",
+      "description": "用于紧急联系和短信通知，选填。请输入11位手机号码。",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "age_group",
+      "label": "年龄段",
+      "question": "您属于哪个年龄段？",
+      "description": "帮助我们了解用户群体的年龄分布。",
+      "type": "select",
+      "options": [
+        { "value": "under_18", "label": "18岁以下" },
+        { "value": "18_24", "label": "18-24岁" },
+        { "value": "25_34", "label": "25-34岁" },
+        { "value": "35_44", "label": "35-44岁" },
+        { "value": "45_54", "label": "45-54岁" },
+        { "value": "55_plus", "label": "55岁以上" }
+      ],
+      "required": true
+    },
+    {
+      "id": "gender",
+      "label": "性别",
+      "question": "您的性别是什么？",
+      "description": "用于统计分析，如不愿透露可选择“不透露”。",
+      "type": "radio",
+      "options": [
+        { "value": "male", "label": "男" },
+        { "value": "female", "label": "女" },
+        { "value": "other", "label": "其他" },
+        { "value": "prefer_not", "label": "不透露" }
+      ],
+      "required": false
+    },
+    {
+      "id": "occupation",
+      "label": "职业",
+      "question": "您目前从事什么职业？（可多选）",
+      "description": "帮助我们了解用户背景，以便提供更精准的服务。",
+      "type": "checkbox",
+      "options": [
+        { "value": "student", "label": "学生" },
+        { "value": "developer", "label": "软件开发" },
+        { "value": "designer", "label": "设计" },
+        { "value": "product", "label": "产品经理" },
+        { "value": "marketing", "label": "市场/运营" },
+        { "value": "finance", "label": "金融/财务" },
+        { "value": "education", "label": "教育/培训" },
+        { "value": "healthcare", "label": "医疗健康" },
+        { "value": "other", "label": "其他" }
+      ],
+      "required": true
+    },
+    {
+      "id": "company_name",
+      "label": "公司/组织名称",
+      "question": "您所在的公司或组织名称是什么？",
+      "description": "用于了解用户所属单位，以便提供团队协作相关服务，选填。",
+      "type": "text",
+      "required": false
+    },
+    {
+      "id": "industry",
+      "label": "行业领域",
+      "question": "您所在的公司/组织属于哪个行业？",
+      "description": "帮助我们了解行业分布，以便提供行业相关的定制化内容。",
+      "type": "select",
+      "options": [
+        { "value": "internet", "label": "互联网/IT" },
+        { "value": "finance", "label": "金融/保险" },
+        { "value": "education", "label": "教育/培训" },
+        { "value": "healthcare", "label": "医疗健康" },
+        { "value": "manufacturing", "label": "制造业" },
+        { "value": "retail", "label": "零售/电商" },
+        { "value": "media", "label": "媒体/广告" },
+        { "value": "real_estate", "label": "房地产/建筑" },
+        { "value": "government", "label": "政府/公共事业" },
+        { "value": "other", "label": "其他" }
+      ],
+      "required": true
+    },
+    {
+      "id": "experience_level",
+      "label": "经验水平",
+      "question": "您在相关领域的经验水平如何？",
+      "description": "帮助我们为您推荐合适的内容和功能。",
+      "type": "radio",
+      "options": [
+        { "value": "beginner", "label": "初学者" },
+        { "value": "intermediate", "label": "中级" },
+        { "value": "advanced", "label": "高级" },
+        { "value": "expert", "label": "专家" }
+      ],
+      "required": true
+    },
+    {
+      "id": "usage_purpose",
+      "label": "使用目的",
+      "question": "您使用本产品的主要目的是什么？（可多选）",
+      "description": "了解您的核心需求，帮助我们优化产品方向。",
+      "type": "checkbox",
+      "options": [
+        { "value": "work", "label": "工作需求" },
+        { "value": "study", "label": "学习提升" },
+        { "value": "personal", "label": "个人项目" },
+        { "value": "research", "label": "研究探索" },
+        { "value": "entertainment", "label": "娱乐休闲" }
+      ],
+      "required": true
+    },
+    {
+      "id": "frequency",
+      "label": "使用频率",
+      "question": "您预计多久使用一次本产品？",
+      "description": "帮助我们规划服务资源和更新节奏。",
+      "type": "radio",
+      "options": [
+        { "value": "daily", "label": "每天" },
+        { "value": "weekly", "label": "每周几次" },
+        { "value": "monthly", "label": "每月几次" },
+        { "value": "rarely", "label": "偶尔使用" }
+      ],
+      "required": true
+    },
+    {
+      "id": "referral_source",
+      "label": "注册渠道来源",
+      "question": "您是从哪里了解到本产品的？",
+      "description": "帮助我们了解推广效果，优化渠道投放策略。",
+      "type": "radio",
+      "options": [
+        { "value": "search_engine", "label": "搜索引擎" },
+        { "value": "social_media", "label": "社交媒体" },
+        { "value": "friend_referral", "label": "朋友推荐" },
+        { "value": "advertisement", "label": "广告" },
+        { "value": "tech_community", "label": "技术社区/论坛" },
+        { "value": "workplace", "label": "工作单位推荐" },
+        { "value": "other", "label": "其他" }
+      ],
+      "required": true
+    },
+    {
+      "id": "feedback",
+      "label": "建议反馈",
+      "question": "您对我们有什么建议或意见？",
+      "description": "您的每一条反馈都能帮助我们变得更好，选填。建议不超过500字。",
+      "type": "text",
+      "required": false
+    }
+  ],
+  "advanced_questions": [
+    {
+      "id": "tech_stack",
+      "label": "技术栈偏好",
+      "question": "您主要使用哪些技术栈？",
+      "description": "帮助我们了解您的技术背景，以便提供更相关的示例和文档。",
+      "type": "select",
+      "options": [
+        { "value": "frontend", "label": "前端 (React/Vue/Angular)" },
+        { "value": "backend", "label": "后端 (Node.js/Python/Java)" },
+        { "value": "fullstack", "label": "全栈" },
+        { "value": "mobile", "label": "移动端 (iOS/Android)" },
+        { "value": "devops", "label": "DevOps/云计算" },
+        { "value": "data", "label": "数据科学/AI" }
+      ],
+      "required": true
+    },
+    {
+      "id": "team_size",
+      "label": "团队规模",
+      "question": "您的团队大概有多少人？",
+      "description": "帮助我们了解您是个人开发者还是团队协作，以提供合适的协作功能。",
+      "type": "select",
+      "options": [
+        { "value": "1", "label": "个人开发者" },
+        { "value": "2_5", "label": "2-5人" },
+        { "value": "6_20", "label": "6-20人" },
+        { "value": "21_100", "label": "21-100人" },
+        { "value": "100_plus", "label": "100人以上" }
+      ],
+      "required": true
+    },
+    {
+      "id": "project_type",
+      "label": "项目类型",
+      "question": "您主要从事什么类型的项目？",
+      "description": "帮助我们针对不同项目类型优化功能特性和示例代码。",
+      "type": "radio",
+      "options": [
+        { "value": "web_app", "label": "Web应用" },
+        { "value": "mobile_app", "label": "移动应用" },
+        { "value": "api_service", "label": "API/微服务" },
+        { "value": "open_source", "label": "开源项目" },
+        { "value": "internal_tool", "label": "内部工具" }
+      ],
+      "required": true
+    },
+    {
+      "id": "pain_points",
+      "label": "主要痛点",
+      "question": "您目前在工作中遇到的最大挑战是什么？（可多选）",
+      "description": "了解您的痛点可以帮助我们优先解决最关键的问题。",
+      "type": "checkbox",
+      "options": [
+        { "value": "efficiency", "label": "开发效率低下" },
+        { "value": "code_quality", "label": "代码质量难以保证" },
+        { "value": "collaboration", "label": "团队协作困难" },
+        { "value": "deployment", "label": "部署运维复杂" },
+        { "value": "performance", "label": "性能优化挑战" },
+        { "value": "testing", "label": "测试覆盖不足" }
+      ],
+      "required": false
+    },
+    {
+      "id": "feature_priority",
+      "label": "功能优先级",
+      "question": "您最希望我们优先开发哪些功能？（可多选）",
+      "description": "您的选择将直接影响产品的路线图规划。",
+      "type": "checkbox",
+      "options": [
+        { "value": "better_docs", "label": "更完善的文档" },
+        { "value": "more_templates", "label": "更多项目模板" },
+        { "value": "ai_features", "label": "AI辅助功能" },
+        { "value": "integration", "label": "更多第三方集成" },
+        { "value": "performance_tools", "label": "性能分析工具" }
+      ],
+      "required": true
+    }
+  ],
+  "legal_questions": [
+    {
+      "id": "agree_terms",
+      "label": "用户协议同意",
+      "question": "我已阅读并同意《用户协议》和《隐私政策》",
+      "description": "您的个人信息将按照隐私政策进行保护和使用。",
+      "type": "checkbox",
+      "required": true
+    }
+  ]
+}

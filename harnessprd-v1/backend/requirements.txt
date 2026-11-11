@@ -1,0 +1,13 @@
+# FastAPI and server
+fastapi
+uvicorn[standard]
+sse-starlette
+
+# Configuration
+pydantic-settings
+python-dotenv
+
+# LangChain
+langchain-core
+langchain-anthropic
+langchain-openai
