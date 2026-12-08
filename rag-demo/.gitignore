@@ -1,0 +1,16 @@
+# 真实密钥配置
+.env
+.env.*
+!.env.example
+
+# Python 虚拟环境
+.venv/
+
+# 本地向量索引
+chroma_db/
+
+# 缓存文件
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
